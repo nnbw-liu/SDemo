@@ -12,6 +12,7 @@
 | `kb`（sdemo.kb） | `Kb/` | ✅ P4-a/b/c/d/e + refs/token + Agent OCR | `Kb/AGENTS.md` | `dotnet build SDemo.Kb.slnf -c Release` |
 | `planner`（sdemo.planner） | `Apps/Planner/` | ✅ P2 已验收 | `Apps/Planner/AGENTS.md` | `dotnet build SDemo.Planner.slnf -c Release` |
 | `meeting`（sdemo.meeting） | `Apps/Meeting/` | ✅ P6 阶段 A（录转存闭环） | `Apps/Meeting/AGENTS.md` | `dotnet build SDemo.Meeting.slnf -c Release` |
+| `modelhost`（sdemo.modelhost，规划） | `ModelHost/`（待立仓） | 📝 方案与契约已定（待实现） | [model-host-design](docs/model-host-design.md) | 待立仓后登记 |
 
 层级：**根级**=可独立部署的进程级产品（Agent / Shell / KB）· **`Apps/`**=插件式应用 · **`Shared/`**=共享类库。KB 是数据面服务（所有应用往里写），所以不在 `Apps/` 下。
 
@@ -21,7 +22,7 @@
 
 1. **契约改动要单独提**：`widget.json`、宿主协议、MCP 工具面、URI 规范变了，必须同时改 `docs/contracts/`、JSON Schema 与所有受影响子仓。
 2. **产品之间零引用**：子仓之间不得 `ProjectReference`；Agent 不依赖任何 `App.*`；应用经 MCP 访问，不直连。**唯一例外**：任何应用都可以向 KB 单向 ingest 内容（不读正文、不引用工程），见 `Kb/docs/kb-design.md` §3。
-3. **应用零模型凭证**：只有 DesktopAgent 持有 Provider 与 Key。任何应用里出现 `ApiKey` / `IChatClient` 都是错的。
+3. **应用零模型凭证**：`Apps/*` 不存 Provider/Key、不引厂商 SDK，只经 ModelHost（回环 + per-app token）调用模型。只有两个根级宿主可持模型凭证：DesktopAgent（自身推理，必须能独立工作）与 ModelHost（共享本地权重 + 云端转发）。
 4. **宿主无业务数据**：`DesktopAssembly` 里不得出现 `DbContext`、SQL、业务表。
 5. **删除一律软删**：`deleted_at` + 回收站，不做物理删除；MCP 写操作要落审计。
 
@@ -65,6 +66,7 @@ dotnet build DesktopAgent/SDemo.DesktopAgent.Wpf.slnf -c Release
 | 分期与工作量 | `docs/workbench-roadmap.md` |
 | 跨应用联动（URI、发现、统一搜索、审批） | `docs/integration.md` |
 | `widget.json` / Hub 连接与组件契约 | `docs/contracts/`（现行 [hub-protocol](docs/contracts/hub-protocol.md)；`widget-contract` / `host-protocol` 已是历史） |
+| 统一模型能力网关（ModelHost） | [docs/model-host-design.md](docs/model-host-design.md) · [docs/contracts/model-host-protocol.md](docs/contracts/model-host-protocol.md) |
 | 共享层怎么落 | `docs/shared.md` |
 | 某个产品的开工清单 | 各子仓 `AGENTS.md` + `docs/requirements.md` |
 

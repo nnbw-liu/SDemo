@@ -23,7 +23,7 @@
 ## 1. 联动全景
 
 ```
-用户 ──► DesktopAgent（唯一有模型）
+用户 ──► DesktopAgent（智能体，自持云接入，可独立运行）
             │  MCP（回环 + token）
             ├──► sdemo.planner   待办 / 日历
             ├──► sdemo.kb        文档 / 检索 / 引用
@@ -31,6 +31,9 @@
             ▲
             │ 发现注册表（DA-90–92）、组件点击、深链
 DesktopAssembly（宿主：拉起进程、摆放组件、窗口管控，不存业务数据）
+
+Apps / Agent ──► ModelHost（根级共享模型网关：本地权重与推理 + 云端 Provider/Key 转发）
+                    回环 HTTP + per-app token；OpenAI 兼容接口；Hub 只把它当普通 app 发现
 ```
 
 四个方向的联动：
@@ -40,6 +43,7 @@ DesktopAssembly（宿主：拉起进程、摆放组件、窗口管控，不存�
 | Agent → App | MCP server（`http://127.0.0.1:{port}/mcp`） | 回环 + 进程级 token；高风险写操作必须审批 |
 | App → Agent | 不做反向调用；应用只产草稿/候选 | 候选 ≠ 入库，必须由 Agent 或用户确认 |
 | App ↔ App | **禁止**；只存 URI 字符串 | `sdemo.<app>/<entity>/<id>`；解析责任在 Agent |
+| App / Agent → ModelHost | OpenAI 兼容回环 HTTP + `/v1/ext/*` | per-app token；应用零模型凭证；本地权重与云端 Provider/Key 只在 ModelHost；Agent 另保留自有直连 |
 | Host ↔ App | 组件契约 + 控制协议 | 宿主只做窗口/进程，无业务数据 |
 
 ## 2. 跨产品需求清单
@@ -59,12 +63,13 @@ DesktopAssembly（宿主：拉起进程、摆放组件、窗口管控，不存�
 | X-11 | 风险分级与审批不可关闭项（删除/批量≥5/清空） | 全部 App | [planner-mcp-surface](../Apps/Planner/docs/planner-mcp-surface.md) §6 | ✅ 已定 |
 | X-12 | 工具面膨胀控制（同池竞争 + 应用开关 + toolHints） | Agent | [workbench-roadmap](workbench-roadmap.md) §5 | ✅ 已定 |
 | X-13 | 组件设置表单 Schema 子集渲染（boolean/integer/string-enum） | Shell + App | [widget-contract](contracts/widget-contract.md) §settings | ✅ 已定 |
-| X-14 | 应用零模型凭证（出现 `ApiKey`/`IChatClient` 即错） | 全部 App | 铁律 | ✅ 铁律 |
+| X-14 | 应用零模型凭证（`Apps/*` 不存 Provider/Key、不引厂商 SDK；只经 ModelHost） | 全部 App | [model-host-protocol](contracts/model-host-protocol.md)；[model-host-design](model-host-design.md) §5 | ✅ 铁律（2026-12-17 修订） |
 | X-15 | 宿主零业务数据（不得出现 `DbContext`/SQL） | Shell | 铁律 | ✅ 铁律 |
 | X-16 | 软删除 + 回收站 + 审计落库 | 全部 App | 铁律 | ✅ 铁律 |
 | X-17 | 外部引用登记（Planner/Meeting → KB） | Planner + Meeting + KB | [KB `/v1/refs`](../Kb/AGENTS.md)；本文 §3.1 | ✅ KB + Planner + Meeting 已接 |
 | X-18 | 扫描件 / 图片 OCR 回写（KB pending → Agent → revise） | KB + Agent | [KB OCR](../DesktopAgent/docs/guide/kb-ocr.md)；本文 §3.3 | ✅ PDF + PNG/JPG 已接，caption 已接 |
-| X-19 | 长任务中继（转写 / 会议分析）：应用写请求 → Agent 执行 → 回写 | Meeting + Agent | [asr-relay](contracts/asr-relay.md)；[asr-runtime](../Apps/Meeting/docs/asr-runtime.md) §10 | 🔒 契约已起草，v1 不启用（本地引擎走进程内） |
+| X-19 | 长任务中继（转写 / 会议分析）：应用写请求 → 执行方执行 → 回写 | Meeting + Agent | [asr-relay](contracts/asr-relay.md)；[asr-runtime](../Apps/Meeting/docs/asr-runtime.md) §10 | 🔒 草案保留；云端归属由 ModelHost 承接（X-20），实现时按新协议修订 |
+| X-20 | 统一模型能力网关（本地推理 + 云端转发 + OpenAI 兼容面 + 别名/ACL） | ModelHost + 全部 App + Agent | [model-host-design](model-host-design.md)；[model-host-protocol](contracts/model-host-protocol.md) | 📝 方案与契约草案已定，待立 `ModelHost/` 仓 |
 
 ## 3. 一次跨应用动作的流程（以"把会议候选转成待办"为例）
 

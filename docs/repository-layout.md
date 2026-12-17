@@ -12,8 +12,8 @@
 
 | 判断 | 结论 |
 | --- | --- |
-| 仓库数量 | **1 个主仓 + 5 个子仓**：`SDemo` / `SDemo.DesktopAgent` / `SDemo.DesktopAssembly` / `SDemo.Apps.Planner` / `SDemo.Apps.Kb` / `SDemo.Apps.Meeting` |
-| 产品数量 | 5 个可部署物（Agent / Shell / 3 个 App） |
+| 仓库数量 | **1 个主仓 + 5 个现有子仓**：`SDemo` / `SDemo.DesktopAgent` / `SDemo.DesktopAssembly` / `SDemo.Apps.Planner` / `SDemo.Apps.Kb` / `SDemo.Apps.Meeting`；**规划新增根级 `ModelHost` 子仓**（`SDemo.ModelHost`，2026-12-17 方案已定，见 [model-host-design](model-host-design.md)） |
+| 产品数量 | 5 个可部署物（Agent / Shell / 3 个 App）；规划新增 1 个根级共享服务 ModelHost |
 | 关联方式 | git submodule；主仓只存指针与跨产品文档 |
 | 契约位置 | 跨产品契约与 JSON Schema 固定在主仓 `docs/contracts/`，子仓只引用 |
 | 构建入口 | 每个子仓一个自包含 `.slnf`；主仓根不放 `.sln` |
@@ -63,6 +63,7 @@ SDemo/                              ← 主仓（git@github.com:nnbw-liu/SDemo.g
 ├─ DesktopAssembly/                 ← submodule · 桌面外壳
 ├─ Kb/                              ← submodule · 知识库（数据面服务，不在 Apps/ 下）
 ├─ Shared/                          ← submodule · 共享 UI 类库（非产品）
+├─ ModelHost/                       ← submodule · 统一模型能力网关（规划，待立仓）
 └─ Apps/
    ├─ Planner/                      ← submodule
    └─ Meeting/                      ← submodule
@@ -74,11 +75,13 @@ KB 从 `Apps/Kb` 迁到根级 `Kb/`。判断一个仓该放哪一层，只看三
 
 | 层 | 判据 | 成员 |
 | --- | --- | --- |
-| **根级** | 有独立进程、独立数据目录、要单独发版 | `DesktopAgent` `DesktopAssembly` `Kb` |
+| **根级** | 有独立进程、独立数据目录、要单独发版 | `DesktopAgent` `DesktopAssembly` `Kb`；规划 `ModelHost` |
 | **`Apps/`** | 插件式应用：由宿主拉起、用户点开用、各自一摊业务数据 | `Planner` `Meeting` |
 | **`Shared/`** | 只被引用，没有进程、没有数据库 | `SDemo.UI.*` |
 
 KB 落在根级的原因：它的**写面是给所有应用用的协议**（每个 App 都要往里存东西），读面才是产品。把它摆在 `Apps/` 里，等于暗示"它和 Planner 是一类东西"，而这正是要避免的误读。
+
+ModelHost 落在根级同理（2026-12-17 规划）：所有应用与 DesktopAgent 都经它调用本地/云端模型；它独立进程、独立数据目录（配置/密钥/权重/审计），不能塞进 `Apps/`，也不能塞进 DesktopAssembly（Hub 是零凭证的控制面）。
 
 > 远端仓库名仍是 `SDemo.Apps.Kb`（改名需要动 GitHub 设置，单独处理）；只有本地路径与文档层级变了。
 
@@ -141,6 +144,7 @@ Why 拆开 `.Mcp`：工具面是给模型看的**对外契约**，把它和领�
 4. **任何仓都不 `ProjectReference` KB**：KB 的对外面只有两个——回环 HTTP 写面与 MCP 读面。
 5. **Shell 只依赖 `Shell.Contracts`**：不认识任何具体应用。
 6. **共享代码只能来自契约包或子模块**：禁止复制源码（见 [shared.md](shared.md)）。
+7. **`Apps/*` 只经回环协议调 ModelHost**（OpenAI 兼容面 + per-app token），不引用工程、不存 Provider/Key；DesktopAgent 可调 ModelHost，也可用自有凭证直连云端。详见 [model-host-design](model-host-design.md)。
 
 仓内仍保留守卫脚本：扫描 `.csproj` 的 `ProjectReference`，命中禁止边就失败。规则清单见各仓 `AGENTS.md`。
 
