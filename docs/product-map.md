@@ -66,7 +66,7 @@
 
 - **已实现（2026-11-15，P4-a/b/c/d/e + Agent OCR）**：七工程 + `SDemo.Kb.slnf`；不可变版本链（DAG，`kb_version_parent` 多父）+ requirement 语义版本（v1.0 起、自动 minor 或显式 v2.0、可从旧版拉分支）+ `kb_merge` 多父合并；内容寻址块 + `kb_change` 变更事实；FTS5 + 2-gram 的三索引面路由；块级 / 词级 diff；引用 `docId@v<seq>#<blockId>` + `/v1/resolve` + 影响面反查；外部引用登记 `/v1/refs`（Planner 监听 link 变化立即登记/撤销）；per-app token 自动签发并收紧 ACL；回环写面 ingest / revise / merge / promote / retract；12 个 `kb_*` MCP 工具；写入方 outbox；staging TTL → 回收站 7 天 → 块/原件 GC；待归档、批量归档、存储统计与保留设置；md / txt / docx / pptx / xlsx / 文字层 pdf / 图片导入（anchor）；原件 sha256 入库；扫描件 / 图片 pending + `/v1/derivations`，DesktopAgent 用系统 OCR 按版面拆块回写后 ready；WPF + BlazorWebView 查看器七屏。79 个 KB 测试 + 984 个 Agent Core 测试覆盖验收项。
 - **已定**：零模型凭证；块级操作、禁止整篇覆盖；引用必须带版本；requirement 全留 + 语义版本；笔记 30 版；`kind` 白名单；查看器选项 A（内嵌 KbServer）；会议收尾聚合归 Agent/Meeting，KB 不做跨库合并；token 明文落 `%LOCALAPPDATA%` 且 ACL 仅当前用户。
-- **未做**：视觉模型 OCR（caption 已接）；Meeting 侧 `/v1/refs` 接入；向量检索（P4+）。
+- **未做**：视觉模型 OCR（caption 已接）；向量检索（P4+）。Meeting 侧 `/v1/refs` 引用登记已接入（2026-12-17）。
 
 ### sdemo.meeting（P6）
 
@@ -74,7 +74,7 @@
 - **已定**：会议不隶属任何项目，用 `mtg_topic` 拆分议题、各自挂 URI；录音与转写全本地（**whisper 主力，Qwen3-ASR 升级档**）；**候选 ≠ 待办**，转待办经 DesktopAgent 中转；分析存档带 `model` + `prompt_version` 可重跑；说话人 v1 手动标注 + `IDiarizationProvider` 预留自动；录音存应用数据目录但可导出。
 - **已出（文档与原型）**：[asr-runtime.md](../Apps/Meeting/docs/asr-runtime.md) v0.4（含真机性能表：whisper turbo 纯 CPU RTF≈0.65，Qwen3-0.6B RTF≈0.20）；[asr-relay 契约](contracts/asr-relay.md) 草案（**未启用**）；[界面原型七屏](../Apps/Meeting/docs/ui-mockups/README.md)；[`tools/asr-spike`](../Apps/Meeting/tools/asr-spike/README.md)。
 - **未定**：云端 ASR 与升级档是否进 P6；**主力档是否该从 whisper 换成 Qwen3-0.6B**（实测快 3 倍且字错更少，已记入 asr-runtime §7.2 待阶段 B 末尾复核）；会议类型枚举是否够用。
-- **缺口**：`/v1/refs` 登记未做（议题 refs 只写进正文）；`/v1/refs` 登记未接；KB 侧 `kb_block.origin` 待提契约；P2 还差议题改名与 refs 编辑、候选「已安排」的 plannerRef 回写界面。
+- **缺口**：KB 侧 `kb_block.origin`（从 KB 跳回会议原文）待提跨产品契约；真机录音仍需在放开麦克风权限的机器上人工复验。P2 议题改名/refs 编辑/plannerRef 回填、P3 列表行 KB 徽章与 `/v1/refs` 登记已于 2026-12-17 收尾。
 
 ## 4. 还缺哪几份设计文档
 

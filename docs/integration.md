@@ -62,7 +62,7 @@ DesktopAssembly（宿主：拉起进程、摆放组件、窗口管控，不存�
 | X-14 | 应用零模型凭证（出现 `ApiKey`/`IChatClient` 即错） | 全部 App | 铁律 | ✅ 铁律 |
 | X-15 | 宿主零业务数据（不得出现 `DbContext`/SQL） | Shell | 铁律 | ✅ 铁律 |
 | X-16 | 软删除 + 回收站 + 审计落库 | 全部 App | 铁律 | ✅ 铁律 |
-| X-17 | 外部引用登记（Planner/Meeting → KB） | Planner + Meeting + KB | [KB `/v1/refs`](../Kb/AGENTS.md)；本文 §3.1 | ✅ KB + Planner 已接，Meeting 待开工 |
+| X-17 | 外部引用登记（Planner/Meeting → KB） | Planner + Meeting + KB | [KB `/v1/refs`](../Kb/AGENTS.md)；本文 §3.1 | ✅ KB + Planner + Meeting 已接 |
 | X-18 | 扫描件 / 图片 OCR 回写（KB pending → Agent → revise） | KB + Agent | [KB OCR](../DesktopAgent/docs/guide/kb-ocr.md)；本文 §3.3 | ✅ PDF + PNG/JPG 已接，caption 已接 |
 | X-19 | 长任务中继（转写 / 会议分析）：应用写请求 → Agent 执行 → 回写 | Meeting + Agent | [asr-relay](contracts/asr-relay.md)；[asr-runtime](../Apps/Meeting/docs/asr-runtime.md) §10 | 🔒 契约已起草，v1 不启用（本地引擎走进程内） |
 
@@ -107,8 +107,8 @@ Meeting 议题 ──(议题引用 / outbox)──────►  POST /v1/refs
 **会议收尾聚合不做跨库合并**：Meeting 负责把议题/决议聚合成候选，Agent 负责跨应用编排；
 KB 只接收最终的引用登记与内容投影，不反向读取 Meeting/Planner 的数据库。
 
-Planner 已落地 `KbRefSyncLoop`：每 30 秒读 `link` 表，把 `sdemo.kb/doc/...@v#b` 登记/撤销到 KB；
-KB 未启动时自动跳过，KB 起来后下一轮补上。Meeting 尚无 `src/`，开工时按同一契约接入。
+Planner 已落地 `KbRefSyncLoop`：每 30 秒读 `link` 表，把 `sdemo.kb/doc/...@v#b` 登记/撤销到 KB，link 变化时立即同步。
+Meeting 同样落地 `KbRefSyncLoop`：监听 `MeetingDomainService.TopicsChanged` 立即扫 `mtg_topic.refs_json`，只把带版本的 `sdemo.kb/doc/...@vN` 按 `sdemo.meeting/topic/{topicId}` 登记/撤销（`rel=mentions`），30 秒轮询兜底；KB 未启动时自动跳过，KB 起来后下一轮补上。
 
 ### 3.2 token 分发
 
@@ -167,6 +167,6 @@ KB 自动转 ready，进入检索
 | 统一搜索的排序规则 | fan-out 结果可能乱序 | 先按时间 + 相关度，规则写进 Agent 文档 |
 | token 文件是明文 | 同用户下的其它进程仍可读 | 已收紧到当前用户 ACL；高安全场景可改成 DPAPI 加密 |
 | Planner 的登记延迟 | 刚加的链接最多延迟 30 秒 | 已加 `LinksChanged` 事件立即触发；30 秒仅兜底 |
-| Meeting 尚无 `src/` | 议题引用无法登记 | 开工时把 `mtg_topic` 的外部引用按同一契约接入 |
+| Meeting 引用登记 | 刚加的议题引用最多延迟 30 秒（已接 `TopicsChanged` 立即触发） | 与 Planner 同一模式，30 秒仅兜底 |
 
 
