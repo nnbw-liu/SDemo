@@ -137,7 +137,7 @@ ModelHost 维护「appId → 可用模型别名」白名单。白名单同时约
 
 ### 4.4 `POST /v1/audio/speech`
 
-- 预留给 TTS，形状按 OpenAI 标准；未实现前返回 `501 MODELHOST_NOT_IMPLEMENTED`。
+- 形状按 OpenAI 标准（`model` / `input` / `voice` / `response_format` 等）。当前实现：`backend=cloud` 且别名 `capabilities` 含 `speech` 时转发到 OpenAI 兼容提供商（必须带 `X-SDemo-Cloud-Consent: confirmed`，响应回传音频二进制与原 Content-Type）；本地别名/未实现返回 `501 MODELHOST_NOT_IMPLEMENTED`。
 
 ---
 
