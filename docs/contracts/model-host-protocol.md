@@ -189,7 +189,34 @@ ModelHost 维护「appId → 可用模型别名」白名单。白名单同时约
 - 任务只能由创建它的 appId 查询/取消；他人 `404`。
 - 失败不自动切换本地/云端；`error.code` 使用 §7 的错误码并标 `retryable` 语义（通过 `error.type` 或 HTTP 语义表达，文档以 `error.code` 为准）。
 
-### 5.3 其他
+### 5.3 实时转写流 `POST /v1/ext/asr/stream`
+
+用于会议边说边转：请求与响应均为 NDJSON（`application/x-ndjson`，每行一个 JSON，服务端逐行 flush）。
+
+请求（chunked 发送，服务端同时回流事件）：
+
+```json
+{"type":"start","model":"asr.local","language":"zh","prompt":"可选热词","sampleRate":16000,"channels":1,"bits":16}
+{"type":"audio","pcm":"<base64 16 kHz/单声道/16-bit s16le PCM>"}
+{"type":"end"}
+```
+
+- `model` 为 `capability` 含 `asr` 的本地别名；当前仅本地引擎，云端别名未实现（`501`）。
+- PCM 固定 16 kHz / 单声道 / 16-bit 小端；按句累积，服务端周期性重转当前整句（整句上下文随音频增长持续更新），静音结束一句或达到 15 秒上限时定稿。
+
+响应事件：
+
+| `type` | 字段与语义 |
+| --- | --- |
+| `ready` | `model`、`protocolVersion`；响应头已就绪，可开始收事件 |
+| `partial` | `utteranceId`、`revision`（递增）、`startMs`、`endMs`、`text`（当前整句全文，**替换语义**不是追加）、`stableText`（与上一修订的公共前缀） |
+| `final` | 同一句定稿：`utteranceId`、`revision`、`startMs`、`endMs`、`text`、`language`；之后进入下一句 |
+| `error` | `code`、`message`；不伪装成功，后续事件仍按流继续或结束 |
+| `done` | 所有句子定稿后的终止事件：`utterances`、`durationMs` |
+
+规则：同一 `utteranceId` 的每个 `partial`/`final` 都应覆盖该句当前显示文本；应用侧不得把 `partial` 当追加段。消费端断开连接即取消上游转写。审计记 `audio_seconds`、token 与字节数，不记音频/文本正文。
+
+### 5.4 其他
 
 - OCR/版面、TTS、批量 embedding 任务等以后需要时再在 `/v1/ext/` 增补；补之前先改本契约。KB 扫描件 OCR 现有 `/v1/derivations` + Agent 链路保持不变，不在 v0 内迁到 ModelHost。
 
