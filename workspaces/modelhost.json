@@ -1,0 +1,12 @@
+{
+  "id": "modelhost",
+  "title": "sdemo.modelhost（模型网关）",
+  "status": "active",
+  "repo": "ModelHost",
+  "entry": "AGENTS.md",
+  "paths": ["src", "tests"],
+  "readOnlyPaths": [],
+  "build": "dotnet build SDemo.ModelHost.slnf -c Release",
+  "test": "dotnet test tests\\SDemo.ModelHost.Tests\\SDemo.ModelHost.Tests.csproj -c Release",
+  "deny": ["obj", "bin", "TestResults", "docs/requirements.md", "runtimes", "models"]
+}

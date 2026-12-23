@@ -22,3 +22,7 @@
 	path = Shared
 	url = git@github.com:nnbw-liu/SDemo.Shared.git
 	branch = main
+[submodule "ModelHost"]
+	path = ModelHost
+	url = git@github.com:nnbw-liu/SDemo.ModelHost.git
+	branch = master

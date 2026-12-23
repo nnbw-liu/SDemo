@@ -1,6 +1,6 @@
 # ModelHost：统一模型能力网关（设计）
 
-> 状态：**方案已定（2026-12-17）**，待立仓实现；线协议见 [contracts/model-host-protocol.md](contracts/model-host-protocol.md)。
+> 状态：**方案已定（2026-12-17）**；子仓 [`ModelHost/`](../ModelHost) 已立（2026-12-23），M0 + M1 本地能力已落地（见 [M1 验证](../ModelHost/docs/modelhost-m1.md)），应用接入进行中；线协议见 [contracts/model-host-protocol.md](contracts/model-host-protocol.md)。
 > 关联：[跨产品联动](integration.md) · [落地地图](product-map.md) · [多仓布局](repository-layout.md) · [Hub 连接协议](contracts/hub-protocol.md) · [ASR 中继草案](contracts/asr-relay.md) · [工作台规划](workbench-roadmap.md)
 
 ---

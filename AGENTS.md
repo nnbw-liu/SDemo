@@ -12,7 +12,7 @@
 | `kb`（sdemo.kb） | `Kb/` | ✅ P4-a/b/c/d/e + refs/token + Agent OCR | `Kb/AGENTS.md` | `dotnet build SDemo.Kb.slnf -c Release` |
 | `planner`（sdemo.planner） | `Apps/Planner/` | ✅ P2 已验收 | `Apps/Planner/AGENTS.md` | `dotnet build SDemo.Planner.slnf -c Release` |
 | `meeting`（sdemo.meeting） | `Apps/Meeting/` | ✅ P6 阶段 A（录转存闭环） | `Apps/Meeting/AGENTS.md` | `dotnet build SDemo.Meeting.slnf -c Release` |
-| `modelhost`（sdemo.modelhost，规划） | `ModelHost/`（待立仓） | 📝 方案与契约已定（待实现） | [model-host-design](docs/model-host-design.md) | 待立仓后登记 |
+| `modelhost`（sdemo.modelhost） | `ModelHost/` | ✅ M0 + M1 本地能力 | `ModelHost/AGENTS.md` | `dotnet build SDemo.ModelHost.slnf -c Release` |
 
 层级：**根级**=可独立部署的进程级产品（Agent / Shell / KB）· **`Apps/`**=插件式应用 · **`Shared/`**=共享类库。KB 是数据面服务（所有应用往里写），所以不在 `Apps/` 下。
 

@@ -16,7 +16,7 @@
 | **sdemo.planner** | 子仓 [`Apps/Planner/`](../Apps/Planner) | `%APPDATA%\SDemo\Apps\sdemo.planner\`（`planner.db` + `exports\`） | [planner-design](../Apps/Planner/docs/planner-design.md) · [p2-verification](../Apps/Planner/docs/p2-verification.md) · [planner-mcp-surface](../Apps/Planner/docs/planner-mcp-surface.md) | PL-01–14 | P2 已验收 |
 | **sdemo.kb**（数据面服务） | 子仓 [`Kb/`](../Kb)（**不在 `Apps/` 下**） | `%APPDATA%\SDemo\Apps\sdemo.kb\`（`kb.db` + `blobs\`） | [kb-design](../Kb/docs/kb-design.md) · [kb-ui](../Kb/docs/kb-ui.md) · [kb-versioning](../Kb/docs/kb-versioning.md) · [requirements](../Kb/docs/requirements.md) | KB-01–13 | P4 |
 | **sdemo.meeting** | 子仓 [`Apps/Meeting/`](../Apps/Meeting) | `%APPDATA%\SDemo\Apps\sdemo.meeting\`（`meeting.db` + `meetings\{id}\audio\`） | [meeting-design](../Apps/Meeting/docs/meeting-design.md) · [requirements](../Apps/Meeting/docs/requirements.md) | MT-01–14 | P6 |
-| **ModelHost**（规划 · 根级共享模型网关） | 根级 `ModelHost/`（待立仓） | `%APPDATA%\SDemo\ModelHost\`（配置/用量/审计）+ `%LOCALAPPDATA%\SDemo\ModelHost\`（密钥/权重/任务）+ `%LOCALAPPDATA%\SDemo\Hub\apps\sdemo.modelhost*`（运行期/token） | [model-host-design](model-host-design.md) · [model-host-protocol](contracts/model-host-protocol.md) | — | 方案已定，待排期 |
+| **ModelHost**（根级共享模型网关） | 子仓 [`ModelHost/`](../ModelHost)（**不在 `Apps/` 下**） | `%APPDATA%\SDemo\ModelHost\`（配置/用量/审计）+ `%LOCALAPPDATA%\SDemo\ModelHost\`（密钥/权重/任务）+ `%LOCALAPPDATA%\SDemo\Hub\apps\sdemo.modelhost*`（运行期/token） | [model-host-design](model-host-design.md) · [model-host-protocol](contracts/model-host-protocol.md) · [M1 验证](../ModelHost/docs/modelhost-m1.md) | — | M1 本地能力 ✅（应用接入进行中） |
 | **共享层**（非产品） | 还没有独立仓；方案见 [shared.md](shared.md) | 无 | [repository-layout](repository-layout.md) §7 | — | M1 |
 
 进程级数据（端口 / token / 锁）一律在 `%LOCALAPPDATA%\SDemo\DesktopAssembly\runtime\`，不放漫游目录。
@@ -35,7 +35,7 @@
    ├─ sdemo.kb\kb.db + blobs\    ← 版本链 + 块 + 索引 + 原件（P4）
    └─ sdemo.meeting\             ← meeting.db + meetings\{id}\audio\（P6）
 
-> ModelHost（规划）例外放在根级目录：配置/用量/审计 → `%APPDATA%\SDemo\ModelHost\modelhost.db`；
+> ModelHost 例外放在根级目录：配置/用量/审计 → `%APPDATA%\SDemo\ModelHost\modelhost.db`；
 > 密钥/权重/异步任务 → `%LOCALAPPDATA%\SDemo\ModelHost\{secrets.dat, models\, jobs\}`；
 > 运行期与 per-app token → `%LOCALAPPDATA%\SDemo\Hub\apps\sdemo.modelhost.json` + `sdemo.modelhost\tokens\`。
 
@@ -44,7 +44,7 @@
 
 %LOCALAPPDATA%\SDemo\
 ├─ DesktopAssembly\runtime\      ← runtime.json（pid/端口/token），不可漫游
-├─ ModelHost\                    ← 密钥（DPAPI）/ 本地模型权重 / 异步任务临时文件（规划）
+├─ ModelHost\                    ← 密钥（DPAPI）/ 本地模型权重 / 运行时 / 异步任务临时文件
 └─ logs\
 ```
 
@@ -82,12 +82,12 @@
 - **未定**：云端 ASR 与升级档是否进 P6；**主力档是否该从 whisper 换成 Qwen3-0.6B**（实测快 3 倍且字错更少，已记入 asr-runtime §7.2 待阶段 B 末尾复核）；会议类型枚举是否够用。
 - **缺口**：KB 侧 `kb_block.origin`（从 KB 跳回会议原文）待提跨产品契约；真机录音仍需在放开麦克风权限的机器上人工复验。P2 议题改名/refs 编辑/plannerRef 回填、P3 列表行 KB 徽章与 `/v1/refs` 登记已于 2026-12-17 收尾。
 
-### ModelHost（规划 · 根级共享模型网关）
+### ModelHost（根级共享模型网关）
 
 - **定位（2026-12-17 已定）**：根级共享数据面服务（和 `Kb/` 平级，不放 `Apps/`）。**本地模型由它加载/初始化/推理；云端模型的 Provider/Key 由它保存并转发**；对外统一提供标准 OpenAI 兼容接口 + 少量 `/v1/ext/*` 扩展；应用只持 per-app token，应用零模型凭证。
 - **与 Agent 的边界**：DesktopAgent **保留自有 Provider/Key 直连云端**，不依赖 ModelHost 或 Hub 才能工作；它把 ModelHost 当普通 OpenAI provider 接（可选）。Hub 只把 `sdemo.modelhost` 当普通 app 发现/列出，不碰模型流量、权重、Key。
 - **已落文档**：[model-host-design](model-host-design.md)（方案/边界/数据目录/分期/待决）· [model-host-protocol](contracts/model-host-protocol.md)（发现、token、别名/ACL、OpenAI 兼容面、`/v1/ext/rerank`、异步任务、错误码、审计、验收清单）。
-- **状态**：方案与线协议草案已定，待立 `ModelHost/` 仓实现；首批客户端预期 Planner（总结/提示词）、KB（embedding/rerank）、Meeting（翻译/ASR 云端或异步）、Agent（ModelHost provider 预设）。
+- **状态**：子仓 [`ModelHost/`](../ModelHost) 已立（2026-12-23）；M0 + M1 本地能力已落地（回环网关/token/ACL/审计、本地 llama.cpp OpenVINO+Vulkan、chat/embedding/rerank/ASR、调度器）；下一步应用侧客户端与 Planner/KB/Meeting/Agent 接入。验证见 [ModelHost/docs/modelhost-m1.md](../ModelHost/docs/modelhost-m1.md)。
 
 ## 4. 还缺哪几份设计文档
 

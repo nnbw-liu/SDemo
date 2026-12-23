@@ -12,7 +12,7 @@
 | **sdemo.kb**（知识库 · 数据面服务） | `Kb/` · [SDemo.Apps.Kb](https://github.com/nnbw-liu/SDemo.Apps.Kb) | 🚧 规划（P4） | [AGENTS](Kb/AGENTS.md) | `dotnet build SDemo.Kb.slnf -c Release` |
 | **sdemo.planner**（待办 + 日历） | `Apps/Planner/` · [SDemo.Apps.Planner](https://github.com/nnbw-liu/SDemo.Apps.Planner) | 🚧 规划（P2） | [AGENTS](Apps/Planner/AGENTS.md) | `dotnet build SDemo.Planner.slnf -c Release` |
 | **sdemo.meeting**（会议） | `Apps/Meeting/` · [SDemo.Apps.Meeting](https://github.com/nnbw-liu/SDemo.Apps.Meeting) | 🚧 规划（P6） | [AGENTS](Apps/Meeting/AGENTS.md) | `dotnet build SDemo.Meeting.slnf -c Release` |
-| **ModelHost**（统一模型能力网关 · 规划） | `ModelHost/`（待立仓） | 📝 方案与契约已定 | [设计](docs/model-host-design.md) | 待立仓后登记 |
+| **ModelHost**（统一模型能力网关） | `ModelHost/` · [SDemo.ModelHost](https://github.com/nnbw-liu/SDemo.ModelHost) | ✅ M0 + M1 本地能力 | [AGENTS](ModelHost/AGENTS.md) | `dotnet build SDemo.ModelHost.slnf -c Release` |
 
 层级：**根级 = 可独立部署的进程级产品**（Agent / Shell / KB / ModelHost）· **`Apps/` = 插件式应用**（Planner / Meeting）· **`Shared/` = 共享类库**（非产品）。KB 是数据面服务，所有应用都往它写；ModelHost 也是根级共享数据面服务，所有应用都经它调模型（本地推理 + 云端转发）。
 
@@ -46,7 +46,7 @@ SDemo/
 ├─ DesktopAgent/               ← submodule · 智能体客户端
 ├─ DesktopAssembly/            ← submodule · 桌面外壳
 ├─ Kb/                         ← submodule · 知识库（数据面服务，不是 App）
-├─ ModelHost/                  ← submodule · 统一模型能力网关（规划，待立仓）
+├─ ModelHost/                  ← submodule · 统一模型能力网关
 ├─ Shared/                     ← submodule · 共享 UI 类库（非产品）
 └─ Apps/
    ├─ Planner/                 ← submodule
