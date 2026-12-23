@@ -188,6 +188,7 @@ ModelHost 维护「appId → 可用模型别名」白名单。白名单同时约
 - 状态终态后结果保留 24 小时（可在管理面配置），过期删除；任务与结果文件放 `%LOCALAPPDATA%\SDemo\ModelHost\jobs\`。
 - 任务只能由创建它的 appId 查询/取消；他人 `404`。
 - 失败不自动切换本地/云端；`error.code` 使用 §7 的错误码并标 `retryable` 语义（通过 `error.type` 或 HTTP 语义表达，文档以 `error.code` 为准）。
+- 当前实现：创建返回 `202`（幂等重放 `200`）；`audio.transcription` 结果 `{text,language,duration,segments[{id,start,end,text}]}`，`chat.completions` 结果为标准 chat completion 对象；终态保留 24 小时，ModelHost 重启时未完成任务标记 failed。
 
 ### 5.3 实时转写流 `POST /v1/ext/asr/stream`
 
