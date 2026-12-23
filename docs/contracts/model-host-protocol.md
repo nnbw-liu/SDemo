@@ -134,6 +134,7 @@ ModelHost 维护「appId → 可用模型别名」白名单。白名单同时约
 - 默认返回 `{ "text": "..." }`；`response_format=verbose_json` 返回带 `segments`（`start`/`end`/`text`，单位秒）的标准形状。
 - 单次同步请求有大小/时长/超时上限（默认 100 MB，可由管理面收紧）；**长音频（如整场会议）必须走 §5.2 异步任务**，避免同步请求超时。
 - 该端点不支持任意的 SDemo 专有字段；厂商特有参数由 ModelHost 转换或拒绝，不改变标准形状。
+- 当前实现：云端别名 `capability=asr` 走 `X-SDemo-Cloud-Consent: confirmed` 校验；Provider `kind=openai-compatible` 转发到 `{baseUrl}/audio/transcriptions` 并归一化响应；`deepseek-asr` 适配为 `{baseUrl}/v1/tools/asr` 的 multipart `file` 并归一化 `{text,duration_ms}`；`volc-asr` 暂 501。
 
 ### 4.4 `POST /v1/audio/speech`
 
